@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DompetKu — Sistem Informasi Keuangan Pribadi &amp; RBAC</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- AUTH / LOGIN VIEW -->
+  <section id="auth-screen" class="auth-screen">
+    <div class="auth-wrapper">
+      <div class="auth-brand-panel">
+        <div class="brand-logo-lg">
+          <span class="logo-icon">DK</span>
+          <div>
+            <h1>DompetKu</h1>
+            <p>Sistem Informasi Keuangan Pribadi</p>
+          </div>
+        </div>
+        <h2 class="auth-headline">Kelola arus kas pribadi, anggaran bulanan, dan hak akses RBAC dalam satu platform terintegrasi.</h2>
+        <ul class="auth-highlights">
+          <li><strong>Multi-CRUD Lengkap:</strong> Transaksi, Dompet, Kategori &amp; Anggaran, Target Tabungan, serta Pengguna &amp; Role.</li>
+          <li><strong>Kontrol Akses RBAC Dinamis:</strong> 3 Role default (Administrator, Pemilik Keuangan, Auditor) dengan matriks permission real-time.</li>
+          <li><strong>Audit Trail &amp; Laporan:</strong> Pembaruan saldo otomatis, grafik arus kas, dan ekspor laporan CSV.</li>
+        </ul>
+      </div>
+
+      <div class="auth-form-panel">
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" data-auth-tab="login">Masuk</button>
+          <button type="button" class="auth-tab" data-auth-tab="register">Daftar Akun</button>
+        </div>
+
+        <form id="login-form" class="auth-form">
+          <h3>Selamat Datang Kembali</h3>
+          <p class="muted">Masuk menggunakan akun Anda atau pilih salah satu akun demo di bawah.</p>
+          <div class="form-group">
+            <label for="login-email">Email</label>
+            <input id="login-email" type="email" required placeholder="contoh@dompetku.id" />
+          </div>
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <input id="login-password" type="password" required placeholder="Masukkan password" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Masuk ke Aplikasi</button>
+
+          <div class="demo-box">
+            <div class="demo-title">Akun Demo Siap Pakai (Klik untuk Login Cepat)</div>
+            <div class="demo-grid">
+              <button type="button" class="demo-btn" data-demo-email="admin@dompetku.id" data-demo-pass="Admin123!">
+                <span class="badge badge-admin">Admin</span>
+                <strong>admin@dompetku.id</strong>
+                <small>Pass: Admin123! • Akses Penuh + RBAC</small>
+              </button>
+              <button type="button" class="demo-btn" data-demo-email="zulkifli@dompetku.id" data-demo-pass="Member123!">
+                <span class="badge badge-member">Member</span>
+                <strong>zulkifli@dompetku.id</strong>
+                <small>Pass: Member123! • CRUD Keuangan</small>
+              </button>
+              <button type="button" class="demo-btn" data-demo-email="auditor@dompetku.id" data-demo-pass="Auditor123!">
+                <span class="badge badge-auditor">Auditor</span>
+                <strong>auditor@dompetku.id</strong>
+                <small>Pass: Auditor123! • Read-Only &amp; Audit</small>
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <form id="register-form" class="auth-form hidden">
+          <h3>Registrasi Pengguna Baru</h3>
+          <p class="muted">Akun baru otomatis mendapatkan role Pemilik Keuangan (Member).</p>
+          <div class="form-group">
+            <label for="reg-name">Nama Lengkap</label>
+            <input id="reg-name" type="text" required placeholder="Nama lengkap Anda" />
+          </div>
+          <div class="form-group">
+            <label for="reg-email">Email</label>
+            <input id="reg-email" type="email" required placeholder="nama@email.com" />
+          </div>
+          <div class="form-group">
+            <label for="reg-password">Password (min. 6 karakter)</label>
+            <input id="reg-password" type="password" required minlength="6" placeholder="Minimal 6 karakter" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Daftar &amp; Masuk</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div id="app-shell" class="app-shell hidden">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-logo-sm">
+          <span class="logo-icon">DK</span>
+          <div>
+            <strong>DompetKu</strong>
+            <small>Keuangan Pribadi</small>
+          </div>
+        </div>
+        <button id="close-sidebar-btn" class="icon-btn mobile-only" aria-label="Tutup Menu">&times;</button>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-dot"></span> Dashboard
+        </button>
+        <button class="nav-item" data-view="transactions" data-perm="transactions.read">
+          <span class="nav-dot"></span> Transaksi Keuangan
+        </button>
+        <button class="nav-item" data-view="wallets" data-perm="wallets.read">
+          <span class="nav-dot"></span> Dompet &amp; Rekening
+        </button>
+        <button class="nav-item" data-view="budgets" data-perm="budgets.read">
+          <span class="nav-dot"></span> Kategori &amp; Anggaran
+        </button>
+        <button class="nav-item" data-view="goals" data-perm="goals.read">
+          <span class="nav-dot"></span> Target Tabungan
+        </button>
+        <button class="nav-item" data-view="reports" data-perm="reports.read">
+          <span class="nav-dot"></span> Laporan &amp; Ekspor
+        </button>
+        <div class="nav-divider" data-any-perm="rbac.manage,users.manage,audit.read">Administrasi &amp; RBAC</div>
+        <button class="nav-item" data-view="rbac" data-any-perm="rbac.manage,users.manage">
+          <span class="nav-dot"></span> Pengguna &amp; RBAC
+        </button>
+        <button class="nav-item" data-view="audit" data-perm="audit.read">
+          <span class="nav-dot"></span> Audit Log
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div class="user-avatar" id="user-avatar">Z</div>
+          <div class="user-meta">
+            <strong id="sidebar-user-name">-</strong>
+            <span id="sidebar-user-role" class="badge">-</span>
+          </div>
+        </div>
+        <button id="logout-btn" class="btn btn-outline btn-full btn-sm">Keluar</button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="open-sidebar-btn" class="icon-btn mobile-only" aria-label="Buka Menu">&#9776;</button>
+          <div>
+            <h2 id="view-title">Dashboard Keuangan</h2>
+            <p id="view-subtitle" class="muted">Ringkasan saldo, arus kas, dan target tabungan Anda</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="rbac-pill" id="rbac-status-pill" title="Hak akses aktif berdasarkan Role RBAC">
+            Role: <strong id="topbar-role-label">-</strong> (<span id="topbar-perm-count">0</span> izin)
+          </div>
+        </div>
+      </header>
+
+      <div id="readonly-banner" class="readonly-banner hidden">
+        <strong>Mode Read-Only (RBAC):</strong> Anda login dengan peran <span id="readonly-role-name"></span>. Operasi tambah, ubah, dan hapus data dibatasi sesuai matriks hak akses.
+      </div>
+
+      <main id="main-content" class="main-content">
+        <!-- View content injected dynamically by app.js -->
+      </main>
+    </div>
+  </div>
+
+  <!-- REUSABLE MODAL -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3 id="modal-title">Judul Modal</h3>
+        <button id="modal-close-btn" class="icon-btn" aria-label="Tutup">&times;</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
